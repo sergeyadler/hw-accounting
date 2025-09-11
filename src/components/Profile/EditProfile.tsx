@@ -1,0 +1,46 @@
+import {useEffect, useState} from "react";
+import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
+import {updateProfile} from "../../features/api/accountApi.ts";
+
+class EditProfileProps {
+    close: () => void;
+}
+
+const EditProfile = ({close}: EditProfileProps) => {
+
+    const dispatch = useAppDispatch();
+    const user = useAppSelector((s) => s.user);
+    const [firstName, setFirstName] = useState(user?.firstName ?? "");
+    const [lastName, setLastName] = useState(user?.lastName ?? "");
+
+
+    useEffect(() => {
+        setFirstName(user?.firstName ?? "");
+        setLastName(user?.lastName ?? "");
+    }, [user?.firstName, user?.lastName]);
+
+    const handleClickOnSaveButton = () => {
+        dispatch(updateProfile({firstName, lastName}));
+        close();
+    }
+
+        const handleClickClear = () => {
+            setFirstName('');
+            setLastName('');
+        }
+        return (
+            <div>
+                <label>Fitst Name :
+                    <input type={'text'} onChange={e => setFirstName(e.target.value)} value={firstName}/>
+                </label>
+                <label>Last Name :
+                    <input type={'text'} onChange={e => setLastName(e.target.value)} value={lastName}/>
+                </label>
+                <button onClick={handleClickOnSaveButton}>Save and Close</button>
+                <button onClick={close}>Cancel</button>
+                <button onClick={handleClickClear}>Clear</button>
+            </div>
+        );
+    };
+
+    export default EditProfile;
