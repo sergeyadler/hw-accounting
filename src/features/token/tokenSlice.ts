@@ -1,5 +1,5 @@
 import {createSlice} from "@reduxjs/toolkit";
-import {fetchUser, registerUser, updateProfile} from "../api/accountApi.ts";
+import {changePassword, fetchUser, registerUser} from "../api/accountApi.ts";
 
 const tokenSlice = createSlice({
     name : 'token',
@@ -11,7 +11,7 @@ const tokenSlice = createSlice({
     extraReducers : builder =>{
         builder.addCase(fetchUser.fulfilled, (_state, action) => action.payload.token)
             .addCase(registerUser.fulfilled, (_state, action) => action.payload.token)
-            .addCase(updateProfile.fulfilled, (_state, action) => action.payload.token)
+            .addCase(changePassword.fulfilled, (_state, action) => action.payload)
     }
 })
 

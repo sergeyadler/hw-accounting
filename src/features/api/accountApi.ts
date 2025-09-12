@@ -1,6 +1,7 @@
 import {createAsyncThunk} from "@reduxjs/toolkit";
-import type { UserRegister} from "../../utils/types";
+import type {UserData, UserRegister} from "../../utils/types";
 import {base_url, createToken} from "../../utils/constants.ts";
+import type {RootState} from "../../app/store.ts";
 
 
 export const registerUser = createAsyncThunk(
@@ -34,6 +35,8 @@ export const fetchUser = createAsyncThunk(
             {
                 method: 'POST',
                 headers: {
+                    'Content-Type': 'application/json',
+
                     'Authorization': token
                 }
             })
@@ -50,23 +53,105 @@ export const fetchUser = createAsyncThunk(
 )
 
 
-
-export const updateProfile = createAsyncThunk(
+export const updateUser = createAsyncThunk<UserData,UserData,{state:RootState}>(
     'user/update',
-    async ({ firstName, lastName }: { firstName: string; lastName: string }, thunkAPI) => {
-        const state: any = thunkAPI.getState();
-        const token = state.token
-        const response = await fetch(`${base_url}/account/user`,{
-            method: 'PATCH',
-            headers: {
-                "Content-Type" : "application/json",
-                'Authorization': token
-            },
-            body: JSON.stringify({firstName,lastName})
-        })
+    async (user,{getState}) => {
+        const response = await fetch(`${base_url}/account/user/${getState().user.login}`,
+            {
+                method: 'PATCH',
+                headers: {
+                    "Content-Type" : "application/json",
+                    'Authorization': getState().token
+                },
+                body: JSON.stringify(user)
+            })
+        //TODO hande error
+        if (response.status === 401) {
+            throw new Error(`Login or password is incorrect`);
+        }
         if (!response.ok) {
             throw new Error(`Something went wrong: ${response.statusText}`);
         }
+        const {firstName,lastName} = await response.json();
         return {firstName,lastName}
     }
 )
+
+
+export const changePassword = createAsyncThunk<string,{oldPassword: string, newPassword:string},{state:RootState}>(
+    'user/changePassword',
+    async ({oldPassword, newPassword},{getState}) => {
+        const response = await fetch(`${base_url}/account/password`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': createToken(getState().user.login, oldPassword),
+                    'X-Password': newPassword
+                },
+
+            })
+        //TODO hande error
+        if (response.status === 401) {
+            throw new Error(`Login or password is incorrect`);
+        }
+        if (!response.ok) {
+            throw new Error(`Something went wrong: ${response.statusText}`);
+        }
+        return createToken(getState().user.login, newPassword)
+    }
+)
+
+
+// export const updateProfile = createAsyncThunk(
+//     'user/update',
+//     async ({ firstName, lastName }: { firstName: string; lastName: string }, thunkAPI) => {
+//         const state: any = thunkAPI.getState();
+//         const token = state.token
+//         const response = await fetch(`${base_url}/account/user`,{
+//             method: 'PATCH',
+//             headers: {
+//                 "Content-Type" : "application/json",
+//                 'Authorization': token
+//             },
+//             body: JSON.stringify({firstName,lastName})
+//         })
+//         if (!response.ok) {
+//             throw new Error(`Something went wrong: ${response.statusText}`);
+//         }
+//         return {firstName,lastName}
+//     }
+// )
+
+
+
+
+// export const updateProfile = createAsyncThunk(
+//     "user/update",
+//     async (
+//         { firstName, lastName }: { firstName: string; lastName: string },
+//         thunkAPI
+//     ) => {
+//         const state: any = thunkAPI.getState();
+//         const token: string | undefined = state.token;        // "Basic …"
+//         const login: string | undefined = state.user?.login;  // нужно для /account/user/{login}
+//
+//         if (!token) throw new Error("No auth token");
+//         if (!login) throw new Error("No user login");
+//
+//         const res = await fetch(`${base_url}/account/user/${(login)}`, {
+//             method: "PATCH",
+//             headers: {
+//                 "Content-Type": "application/json",
+//                 "Authorization": token,
+//             },
+//             body: JSON.stringify({ firstName, lastName }),
+//         });
+//
+//         // 204 — тело пустое, просто вернём то, что отправили
+//         if (res.status === 204) return { firstName, lastName };
+//
+//
+//         // по условию возвращаем только имена
+//         return { firstName, lastName };
+//     }
+// );

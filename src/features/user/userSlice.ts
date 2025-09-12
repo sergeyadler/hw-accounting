@@ -1,5 +1,5 @@
 import {createSlice} from "@reduxjs/toolkit";
-import {fetchUser, registerUser, updateProfile} from "../api/accountApi.ts";
+import { fetchUser, registerUser, updateUser,} from "../api/accountApi.ts";
 import type {UserProfile} from "../../utils/types";
 
 const userSlice = createSlice({
@@ -12,10 +12,9 @@ const userSlice = createSlice({
         builder
             .addCase(registerUser.fulfilled, (_state, action) => action.payload.user)
             .addCase(fetchUser.fulfilled, (_state, action) => action.payload.user)
-            .addCase(updateProfile.fulfilled, (state, action) => {
+            .addCase(updateUser.fulfilled, (state, action) => {
                 state.firstName = action.payload.firstName;
                 state.lastName = action.payload.lastName;
-
             })
     }
 })

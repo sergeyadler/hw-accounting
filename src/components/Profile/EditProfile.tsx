@@ -1,9 +1,9 @@
 import {useEffect, useState} from "react";
 import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
-import {updateProfile} from "../../features/api/accountApi.ts";
+import { updateUser} from "../../features/api/accountApi.ts";
 
-class EditProfileProps {
-    close: () => void;
+interface EditProfileProps {
+    close:() => void
 }
 
 const EditProfile = ({close}: EditProfileProps) => {
@@ -20,7 +20,7 @@ const EditProfile = ({close}: EditProfileProps) => {
     }, [user?.firstName, user?.lastName]);
 
     const handleClickOnSaveButton = () => {
-        dispatch(updateProfile({firstName, lastName}));
+        dispatch(updateUser({firstName, lastName}));
         close();
     }
 

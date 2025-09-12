@@ -1,6 +1,7 @@
 import {useState} from "react";
 import EditProfile from "./EditProfile.tsx";
 import {UpdateMode} from "../../utils/constants.ts";
+import ChangePassword from "./ChangePassword.tsx";
 
 const UpdateData = () => {
     const [updateMode, setUpdateMode] = useState(UpdateMode.DEFAULT)
@@ -10,11 +11,7 @@ const UpdateData = () => {
         case UpdateMode.EDIT_PROFILE:
             return <EditProfile close = {() => setUpdateMode(UpdateMode.DEFAULT)}/>; //props на onClick
         case UpdateMode.CHANGE_PASSWORD:
-            return (  <div>
-                <h3>Change password</h3>
-                <p>Coming soon…</p>
-                <button onClick={() => setUpdateMode(UpdateMode.DEFAULT)}>Back</button>
-            </div>);
+            return <ChangePassword close = {() => setUpdateMode(UpdateMode.DEFAULT)}/>;
     }
     return (
         <div>
