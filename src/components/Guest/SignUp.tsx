@@ -1,16 +1,19 @@
 import {useState} from "react";
-import {useAppDispatch} from "../../app/hooks.ts";
-import {registerUser} from "../../features/api/accountApi.ts";
+import {useRegisterUserMutation} from "../../features/api/accountApi.ts";
 
 const SignUp = () => {
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
-    const dispatch = useAppDispatch();
+    const [registerUser] = useRegisterUserMutation();
 
-    const handleClickSignUp = () => {
-        dispatch(registerUser({login, password, firstName, lastName}))
+    const handleClickSignUp =async () => {
+      try{
+        await  registerUser({login, password, firstName, lastName}).unwrap();
+    } catch (err) {
+        console.error("Failed:", err);
+    }
     }
 
     const handleClickClear = () => {

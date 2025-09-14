@@ -1,20 +1,22 @@
 import {useState} from "react";
-import {useAppDispatch} from "../../app/hooks.ts";
-import {changePassword} from "../../features/api/accountApi.ts";
+import {useChangePasswordMutation} from "../../features/api/accountApi.ts";
+import {useAppSelector} from "../../app/hooks.ts";
 
 interface ChangePasswordProps {
     close:() => void
 }
 
 const ChangePassword = ({close}: ChangePasswordProps) => {
-    const dispatch = useAppDispatch();
     const [oldPassword, setOldPassword] = useState( "");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const user = useAppSelector(s => s.user);
 
-    const handleClickOnSaveButton = () => {
+    const [changePassword] = useChangePasswordMutation();
+
+    const handleClickOnSaveButton = async() => {
         if(newPassword === confirmPassword) {
-            dispatch(changePassword({oldPassword, newPassword}));
+         await  changePassword({login: user.login, oldPassword, newPassword}).unwrap();
             close();
         }else {
             alert("Passwords do not match")

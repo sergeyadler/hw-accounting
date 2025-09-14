@@ -1,19 +1,19 @@
-import {createSlice} from "@reduxjs/toolkit";
-import {changePassword, fetchUser, registerUser} from "../api/accountApi.ts";
+import { createSlice } from "@reduxjs/toolkit";
+import { accountApi } from "../api/accountApi";
 
 const tokenSlice = createSlice({
-    name : 'token',
-    initialState: '',
+    name: "token",
+    initialState: "" as string, // ← строка
     reducers: {
-        setToken: (_state, action) => action.payload,
-        clearToken:()=> ""
-},
-    extraReducers : builder =>{
-        builder.addCase(fetchUser.fulfilled, (_state, action) => action.payload.token)
-            .addCase(registerUser.fulfilled, (_state, action) => action.payload.token)
-            .addCase(changePassword.fulfilled, (_state, action) => action.payload)
-    }
-})
+        setToken: (_state, action: { payload: string }) => action.payload ?? "",
+        clearToken: () => "",
+    },
+    extraReducers: (builder) => {
+        builder
+            .addMatcher(accountApi.endpoints.loginUser.matchFulfilled, (_s, { payload }) => payload?.token ?? "")
+            .addMatcher(accountApi.endpoints.changePassword.matchFulfilled, (_s, { payload }) => payload ?? "")
+    },
+});
 
-export const {setToken, clearToken} = tokenSlice.actions;
+export const { setToken, clearToken } = tokenSlice.actions;
 export default tokenSlice.reducer;

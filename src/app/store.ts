@@ -2,12 +2,16 @@ import { configureStore } from '@reduxjs/toolkit'
 import user from "../features/user/userSlice.ts";
 import token from "../features/token/tokenSlice.ts";
 import type {UserProfile} from "../utils/types";
+import {accountApi} from "../features/api/accountApi.ts";
 
 
 export const store = configureStore({
     reducer: {
-        user, token
-    },
+        user, token,
+        [accountApi.reducerPath]: accountApi.reducer,
+
+    },    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().concat(accountApi.middleware),
     preloadedState: JSON.parse(localStorage.getItem('state') || '{}') as {user:UserProfile, token:string}
 })
 

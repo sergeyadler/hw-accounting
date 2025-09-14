@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
-import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
-import { updateUser} from "../../features/api/accountApi.ts";
+import { useAppSelector} from "../../app/hooks.ts";
+import {useUpdateUserMutation} from "../../features/api/accountApi.ts";
 
 interface EditProfileProps {
     close:() => void
@@ -8,10 +8,11 @@ interface EditProfileProps {
 
 const EditProfile = ({close}: EditProfileProps) => {
 
-    const dispatch = useAppDispatch();
     const user = useAppSelector((s) => s.user);
     const [firstName, setFirstName] = useState(user?.firstName ?? "");
     const [lastName, setLastName] = useState(user?.lastName ?? "");
+    const [updateUser] = useUpdateUserMutation();
+
 
 
     useEffect(() => {
@@ -19,8 +20,8 @@ const EditProfile = ({close}: EditProfileProps) => {
         setLastName(user?.lastName ?? "");
     }, [user?.firstName, user?.lastName]);
 
-    const handleClickOnSaveButton = () => {
-        dispatch(updateUser({firstName, lastName}));
+    const handleClickOnSaveButton =async () => {
+        await updateUser({login: user.login,firstName, lastName}).unwrap();
         close();
     }
 
