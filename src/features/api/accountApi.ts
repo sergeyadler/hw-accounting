@@ -3,7 +3,7 @@ import type {UserData, UserRegister} from "../../utils/types";
 import {base_url, createToken} from "../../utils/constants.ts";
 import type {RootState} from "../../app/store.ts";
 
-
+// use RTK query
 export const registerUser = createAsyncThunk(
     'user/register',
     async (user: UserRegister) => {
